@@ -1,6 +1,6 @@
 from datetime import datetime 
 from sqlalchemy import UniqueConstraint
-from wekzeug.security import generate_password_hash, check_password_hash  
+from werkzeug.security import generate_password_hash, check_password_hash  
 from extensions import db  
 
 class User(db.Model):
