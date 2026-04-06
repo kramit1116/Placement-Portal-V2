@@ -32,3 +32,12 @@ def role_required(required_role):
             return func(*args, **kwargs)
         return wrapper
     return decorator
+
+def admin_required(func):
+    return role_required('admin')(func)
+
+def student_required(func):
+    return role_required('student')(func)
+
+def company_required(func):
+    return role_required('company')(func)

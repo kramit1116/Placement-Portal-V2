@@ -1,9 +1,50 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
+import { getAuth, getDashboardRoute} from "../services/api";
 
+import LoginView  from '../views/LoginView.vue';
+import StudentRegisterView from '../views/StudentRegisterView.vue';
+import CompanyRegisterView from '../views/CompanyRegisterView.vue';
+import AdminDashboardView from '../views/AdminDashboardView.vue';
+import CompanyDashboardView from '../views/CompanyDashboardView.vue';
+import StudentDashboardView from '../views/StudentDashboardView.vue';
 
+const routes = [
+  {
+    path: "/",
+    redirect: () => {
+      const auth = getAuth();
+      return auth ? getDashboardRoute(auth.user.role) : "/login";
+    },
+  },
+  {path: "/login", component: LoginView},
+  {path: "/register/student", component: StudentRegisterView},
+  {path: "/register/company", component: CompanyRegisterView},
+  {path: "/admin/dashboard", component: AdminDashboardView, meta: { role: "admin" }},
+  {path: "/company/dashboard", component: CompanyDashboardView, meta: { role: "company" }},
+  {path: "/student/dashboard", component: StudentDashboardView, meta: { role: "student" }}
+]
 const router = createRouter({
   history: createWebHistory(),
   routes
 })
 
-export default router
+router.beforeEach((to, from, next) => {
+  const auth = getAuth();
+  if (!to.meta.role) {
+    next();
+    return;
+  }
+
+  if (!auth || !auth.user) {
+    next("/login");
+    return;
+  }
+
+  if (auth.user.role !== to.meta.role) {
+    next(getDashboardRoute(auth.user.role));
+    return;
+  }
+  next();
+});
+
+export default router;

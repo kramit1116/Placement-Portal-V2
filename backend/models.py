@@ -91,7 +91,7 @@ class CompanyProfile(db.Model):
     
 class Drive(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    company_id = db.Column(db.Integer, db.ForeignKey('companyprofile.id'), nullable=False)
+    company_id = db.Column(db.Integer, db.ForeignKey('company_profile.id'), nullable=False)
     job_title = db.Column(db.String(100), nullable=False)
     job_description = db.Column(db.Text, nullable=False)
     required_skills = db.Column(db.String(500), nullable=True)
@@ -126,7 +126,7 @@ class Application(db.Model):
     __table_args__ = (UniqueConstraint('student_id', 'drive_id', name='unique_application'),)
 
     id = db.Column(db.Integer, primary_key=True)
-    student_id = db.Column(db.Integer, db.ForeignKey('studentprofile.id'), nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey('student_profile.id'), nullable=False)
     drive_id = db.Column(db.Integer, db.ForeignKey('drive.id'), nullable=False)
     applied_at = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), default='applied') # (Applied / Shortlisted / Interview / Offer / Rejected / Placed)
@@ -154,8 +154,8 @@ class Application(db.Model):
     
 class Placement(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    student_id = db.Column(db.Integer, db.ForeignKey('studentprofile.id'), nullable=False)
-    company_id = db.Column(db.Integer, db.ForeignKey('companyprofile.id'), nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey('student_profile.id'), nullable=False)
+    company_id = db.Column(db.Integer, db.ForeignKey('company_profile.id'), nullable=False)
     drive_id = db.Column(db.Integer, db.ForeignKey('drive.id'), nullable=False)
     job_title = db.Column(db.String(100), nullable=False)
     salary = db.Column(db.String(50), nullable=True)

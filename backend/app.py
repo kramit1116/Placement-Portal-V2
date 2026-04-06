@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from routes.admin_routes import admin_bp
 from routes.student_routes import student_bp
 from routes.company_routes import company_bp
+from routes.auth_routes import auth_bp 
 
 from config import Config 
 from extensions import db, jwt
@@ -18,10 +19,22 @@ def create_app():
 
     db.init_app(app)
     jwt.init_app(app)
+    CORS(app, resources={r"/api/*": {"origins": app.config['CORS_ORIGINS']}})
 
     with app.app_context():
         db.create_all()
         create_admin()
+    
+    app.register_blueprint(auth_bp, url_prefix='/api/auth')
+    app.register_blueprint(admin_bp, url_prefix='/api/admin')
+    app.register_blueprint(student_bp, url_prefix='/api/student')
+    app.register_blueprint(company_bp, url_prefix='/api/company')
+
+    @app.route('/')
+    def home():
+        return jsonify({'message': 'Placement Portal V2 API is running!'}), 200
+
+    return app
 
 app = create_app()
 
