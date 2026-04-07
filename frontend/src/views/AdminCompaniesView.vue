@@ -26,7 +26,7 @@
         </div>
 
         <div class="page-card table-responsive">
-            <table class="table algin-middle">
+            <table class="table align-middle">
                 <thead>
                     <tr>
                         <th>Company Name</th>
