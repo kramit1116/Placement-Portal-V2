@@ -1,6 +1,6 @@
 <template>
     <div v-if="message" v-bind:class="`alert alert-${type}`" role="alert">
-        <p>{{ message }}</p>
+        {{ message }}
     </div>
 </template>
 
@@ -10,7 +10,7 @@ export default {
     props: {
         message: {
             type: String,
-            required: "",
+            default: "",
         },
         type: {
             type: String,

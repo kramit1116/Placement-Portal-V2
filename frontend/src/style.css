@@ -1,0 +1,19 @@
+body {
+  background: #f7f8fb;
+}
+
+.page-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.small-text {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.pointer {
+  cursor: pointer;
+}

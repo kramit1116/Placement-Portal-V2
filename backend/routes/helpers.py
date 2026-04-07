@@ -8,7 +8,7 @@ def get_current_user():
     user_id = get_jwt_identity()
     if not user_id:
         return None
-    return User.query.get(user_id)
+    return User.query.get(int(user_id))
 
 def role_required(required_role):
     def decorator(func):

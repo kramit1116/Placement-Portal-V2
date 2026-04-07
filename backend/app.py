@@ -9,7 +9,7 @@ from routes.company_routes import company_bp
 from routes.auth_routes import auth_bp 
 
 from config import Config 
-from extensions import db, jwt
+from extensions import db, jwt, cache
 from models import create_admin
 
 def create_app():
@@ -20,7 +20,16 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": app.config['CORS_ORIGINS']}})
-
+    
+    try:
+        import redis
+        client = redis.from_url(app.config['REDIS_URL'])
+        client.ping()
+        client.init_app(app)
+    except Exception:
+        app.config["CACHE_TYPE"] = "SimpleCache"
+        cache.init_app(app)
+        
     with app.app_context():
         db.create_all()
         create_admin()

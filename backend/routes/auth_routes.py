@@ -110,7 +110,7 @@ def login():
         elif user.company_profile.approval_status == 'rejected':
             return jsonify({'message':'Your company profile has been rejected. Contact support.'}), 403
     
-    access_token = create_access_token(identity=user.id, additional_claims={'role': user.role}, expires_delta=timedelta(days=1))
+    access_token = create_access_token(identity=str(user.id), additional_claims={'role': user.role}, expires_delta=timedelta(days=1))
     profile = None 
     if user.role == 'student' and user.student_profile:
         profile = user.student_profile.to_dict()

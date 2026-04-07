@@ -28,13 +28,12 @@
                     </div>
                     <div class="col-md-4">
                         <label for="cgpa" class="form-label">CGPA *</label>
-                        <input type="number" step="0.01" class="form-control" id="cgpa" v-model="form.cgpa" required>
+                        <input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa" v-model="form.cgpa" required>
                     </div>
                     <div class="col-md-4">
                         <label for="year" class="form-label">Year *</label>
-                        <input type="number" class="form-control" id="year" v-model="form.year" required>
-                    </div>
-                    <div class="col-md-5">
+                        <input type="number" min="1" max="42" class="form-control" id="year" v-model="form.year" required>
+                    </div>                    <div class="col-md-5">
                         <label for="phone" class="form-label">Phone Number</label>
                         <input type="text" class="form-control" id="phone" v-model="form.phone">
                     </div>
