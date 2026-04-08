@@ -19,6 +19,7 @@
                     </template>
                     <template v-if="role === 'company'">
                         <li class="nav-item"><router-link class="nav-link" to="/company/dashboard">Dashboard</router-link></li>
+                        <li class="nav-item"><router-link class="nav-link" to="/company/profile">Profile</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/company/drives">Drives</router-link></li>
                     </template>
                 </ul>

@@ -85,3 +85,24 @@ def create_drive():
     db.session.commit()
     cache.clear()
     return jsonify({'message': 'Drive created successfully', 'drive': drive.to_dict()}), 201
+
+@company_bp.route('/profile', methods=['GET'])
+@company_required
+def get_profile():
+    company = get_company_profile()
+    return jsonify(company.to_dict()), 200
+
+@company_bp.route('/profile', methods=['PUT'])
+@company_required
+def update_profile():
+    company = get_company_profile()
+    data = request.get_json() or {}
+    if 'name' in data:
+        company.user.name = str(data['name']).strip()
+
+    for field in [ 'industry', 'location', 'hr_contact', 'website', 'description']:
+        if field in data: 
+            setattr(company, field, str(data.get(field, '')).strip())
+    db.session.commit()
+    cache.clear()
+    return jsonify({'message': "Profile updated successfully", "company": company.to_dict()}), 200
