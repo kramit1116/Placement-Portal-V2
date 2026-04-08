@@ -32,46 +32,46 @@
                     <p class="mb-0">Placements</p>
                 </div>
             </div>
+        </div>
 
-            <div class="page-card mb-4">
-                <h5 class="mb-3">Recent Applications</h5>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Company</th>
-                            <th>Drive(Job Role)</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="app in dashboard.applications || []" :key="app.id">
-                            <td>{{ app.company_name }}</td>
-                            <td>{{ app.job_title }}</td>
-                            <td>{{ app.status }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="page-card mb-4">
+            <h5 class="mb-3">Recent Applications</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Drive(Job Role)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="app in dashboard.applications || []" :key="app.id">
+                        <td>{{ app.company_name }}</td>
+                        <td>{{ app.job_title }}</td>
+                        <td>{{ app.status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <div class="page-card">
-                <h5 class="mb-3">Placement History</h5>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Company</th>
-                            <th>Position</th>
-                            <th>Salary</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="item in dashboard.placements || []" :key="item.id">
-                            <td>{{ item.company_name }}</td>
-                            <td>{{ item.job_title }}</td>
-                            <td>{{ item.salary }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="page-card">
+            <h5 class="mb-3">Placement History</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Salary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in dashboard.placements || []" :key="item.id">
+                        <td>{{ item.company_name }}</td>
+                        <td>{{ item.job_title }}</td>
+                        <td>{{ item.salary }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>

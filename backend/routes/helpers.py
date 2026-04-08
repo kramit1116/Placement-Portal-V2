@@ -58,8 +58,7 @@ def parse_iso_datetime(value):
 
 def check_drive_eligibility(student, drive):
     if drive.min_cgpa and student.cgpa < drive.min_cgpa:
-        return False, f"Minimum CGPA requirement not met (required: {drive.min_cgPA}, your CGPA: {student.cgpa})"
-    
+        return False, f"Minimum CGPA requirement not met (required: {drive.min_cgpa}, your CGPA: {student.cgpa})"    
     if drive.eligible_year and drive.eligible_year != 0 and student.year < drive.eligible_year:
         return False, f"Eligible year requirement not met (required: {drive.eligible_year}, your year: {student.year})"
     

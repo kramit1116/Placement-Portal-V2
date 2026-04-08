@@ -60,8 +60,7 @@ def create_drive():
     try: 
         deadline = parse_iso_datetime(data['application_deadline'])
     except ValueError: 
-        return jsonify({'message': "Application deadline must in ISO format"}), 400
-    
+        return jsonify({'message': "Application deadline must be in ISO format"}), 400    
     if deadline <= utc_now():
         return jsonify({'message': "Application deadline must be in the future"}), 400
     
