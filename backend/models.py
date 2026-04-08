@@ -96,10 +96,11 @@ class Drive(db.Model):
     job_description = db.Column(db.Text, nullable=False)
     required_skills = db.Column(db.String(500), nullable=True)
     min_cgpa = db.Column(db.Float, default=0.0)
-    elgible_branches = db.Column(db.String(200), default='all')
+    eligible_branches = db.Column(db.String(200), default='all')
     salary = db.Column(db.String(50), nullable=True)
     application_deadline = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(20), default='pending') # 'pending', 'approved', 'rejected', 'closed'
+    eligible_year = db.Column(db.Integer, default=0) 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     applications = db.relationship('Application', backref='drive', lazy=True)
@@ -114,11 +115,12 @@ class Drive(db.Model):
             'job_description': self.job_description,
             'required_skills': self.required_skills,
             'min_cgpa': self.min_cgpa,
-            'elgible_branches': self.elgible_branches,
+            'eligible_branches': self.eligible_branches,
             'salary': self.salary,
             'application_deadline': self.application_deadline.isoformat(),
             'status': self.status,
-            'created_at': self.created_at.isoformat(),
+            'eligible_year': self.eligible_year,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
             'applicant_count':len(self.applications)
         }
     

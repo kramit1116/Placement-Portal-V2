@@ -7,7 +7,10 @@ import CompanyRegisterView from '../views/CompanyRegisterView.vue';
 import AdminDashboardView from '../views/AdminDashboardView.vue';
 import CompanyDashboardView from '../views/CompanyDashboardView.vue';
 import StudentDashboardView from '../views/StudentDashboardView.vue';
-import AdminCompaniesView from '@/views/AdminCompaniesView.vue';
+import AdminCompaniesView from '../views/AdminCompaniesView.vue';
+import CompanyDrivesView from '../views/CompanyDrivesView.vue';
+import AdminDrivesView from '../views/AdminDrivesView.vue';
+import StudentDrivesView from "../views/StudentDrivesView.vue";
 
 const routes = [
   {
@@ -23,10 +26,14 @@ const routes = [
 
   {path: "/admin/dashboard", component: AdminDashboardView, meta: { role: "admin" }},
   {path: "/admin/companies", component: AdminCompaniesView, meta: { role: "admin"}},
+  {path: "/admin/drives", component: AdminDrivesView, meta: { role: "admin"}},
+
 
   {path: "/company/dashboard", component: CompanyDashboardView, meta: { role: "company" }},
+  {path: "/company/drives", component: CompanyDrivesView, meta: { role: "company" }},
 
-  {path: "/student/dashboard", component: StudentDashboardView, meta: { role: "student" }}
+  {path: "/student/dashboard", component: StudentDashboardView, meta: { role: "student" }},
+  {path: "/student/drives", component: StudentDrivesView, meta: { role: "student" }}
 ]
 const router = createRouter({
   history: createWebHistory(),

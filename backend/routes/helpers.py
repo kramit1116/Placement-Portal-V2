@@ -41,3 +41,31 @@ def student_required(func):
 
 def company_required(func):
     return role_required('company')(func)
+
+def utc_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+def make_naive_utc(value):
+    if value is None:
+        return None
+    if value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+def parse_iso_datetime(value):
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return make_naive_utc(parsed)
+
+def check_drive_eligibility(student, drive):
+    if drive.min_cgpa and student.cgpa < drive.min_cgpa:
+        return False, f"Minimum CGPA requirement not met (required: {drive.min_cgPA}, your CGPA: {student.cgpa})"
+    
+    if drive.eligible_year and drive.eligible_year != 0 and student.year < drive.eligible_year:
+        return False, f"Eligible year requirement not met (required: {drive.eligible_year}, your year: {student.year})"
+    
+    if drive.eligible_branches and drive.eligible_branches.lower() != 'all':
+        allowed = [item.strip().lower() for item in drive.eligible_branches.split(',') if item.strip()]
+        if student.branch.lower() not in allowed:
+            return False, f"Eligible branch requirement not met (allowed: {', '.join(allowed)}, your branch: {student.branch})"
+        
+    return True, "Eligible to apply"

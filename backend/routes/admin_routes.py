@@ -69,3 +69,43 @@ def company_action(company_id):
     db.session.commit()
     cache.clear()
     return jsonify({'message':'Company updated successfully'}), 200
+
+@admin_bp.route('/drives', methods=['GET'])
+@admin_required
+def list_drives():
+    search = request.args.get('search', '').strip()
+    status = request.args.get('status', '').strip()
+
+    query = Drive.query
+    if search: 
+        query = query.filter(
+            or_(
+                Drive.job_title.ilike(f'%{search}%'),
+                Drive.job_description.ilike(f'%{search}%'),
+            )
+        )
+    if status:
+        query = query.filter_by(status=status)
+
+    drives = query.order_by(Drive.id.desc()).all()
+    return jsonify([item.to_dict() for item in drives]), 200
+
+@admin_bp.route('/drives/<int:drive_id>/action', methods=['POST'])
+@admin_required
+def drive_action(drive_id):
+    drive = Drive.query.get_or_404(drive_id)
+    data = request.get_json() or {}
+    action = data.get("action", "")
+
+    if action == "approve":
+        drive.status = "approved"
+    elif action == "reject":
+        drive.status = "rejected"
+    elif action == "close":
+        drive.status = "closed"
+    else:
+        return jsonify({"message": "Invalid action for the drive"}), 400
+    
+    db.session.commit()
+    cache.clear()
+    return jsonify({"message": "Drive updated successfully"}), 200
