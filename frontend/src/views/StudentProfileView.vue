@@ -54,11 +54,13 @@
                         <input ref="resumeFile" type="file" class="form-control">
                     </div>
                     <button class="btn btn-outline-primary">Upload</button>
-                    <div class="small-text mt-2" v-if="form.resume_filename">Current file: {{ form.resume_filename }}
-                    </div>
-                    <button class="btn btn-sm btn-outline-primary" @click="openResume(form.resume_filename)">
-                        View Resume
-                    </button>
+                    <template v-if="form.resume_filename">
+                        <div class="small-text mt-2">Current file: {{ form.resume_filename }}</div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2"
+                            @click="openResume(form.resume_filename)">
+                            View Resume
+                        </button>
+                    </template>
                 </form>
             </div>
         </div>
