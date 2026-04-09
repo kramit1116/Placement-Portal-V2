@@ -109,3 +109,40 @@ def drive_action(drive_id):
     db.session.commit()
     cache.clear()
     return jsonify({"message": "Drive updated successfully"}), 200
+
+@admin_bp.route('/students', methods=['GET'])
+@admin_required
+def list_students():
+    search = request.args.get('search','').strip()
+
+    query = StudentProfile.query 
+    if search:
+        query = query.filter(
+            or_(
+                User.name.ilike(f'%{search}%'),
+                StudentProfile.branch.ilike(f'%{search}%'),
+                StudentProfile.roll_no.ilike(f'%{search}%')
+            )
+        )
+    
+    students = query.order_by(StudentProfile.id.desc()).all()
+    return jsonify([item.to_dict() for item in students]), 200
+
+@admin_bp.route('/students/<int:student_id>/action', methods=['POST'])
+@admin_required
+def student_action(student_id):
+     student = StudentProfile.query.get_or_404(student_id)
+     data = request.get_json() or {}
+     action = data.get("action", "")
+     user = User.query.get(student.user_id)
+
+     if action == "blacklist" and user:
+        user.is_active = False
+     elif action == "unblacklist" and user:
+        user.is_active = True
+     else:
+        return jsonify({'message':'Invalid action'}), 400
+     db.session.commit()
+     return jsonify({'message':'Student updated successfully'}), 200
+
+    
