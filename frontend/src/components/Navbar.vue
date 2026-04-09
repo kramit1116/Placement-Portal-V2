@@ -20,6 +20,7 @@
                         <li class="nav-item"><router-link class="nav-link" to="/student/profile">Profile</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/student/drives">Drives</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/student/applications">Applications</router-link></li>
+                        <li class="nav-item"><router-link class="nav-link" to="/student/placements">Placements</router-link></li>
                     </template>
                     <template v-if="role === 'company'">
                         <li class="nav-item"><router-link class="nav-link" to="/company/dashboard">Dashboard</router-link></li>

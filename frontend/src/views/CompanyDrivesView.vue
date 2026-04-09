@@ -12,7 +12,8 @@
                 </div>
                 <div class="col-md-6">
                     <label for="application_deadline" class="form-label">Application Deadline *</label>
-                    <input type="datetime-local" class="form-control" id="application_deadline" v-model="form.application_deadline" required/>
+                    <input type="datetime-local" class="form-control" id="application_deadline"
+                        v-model="form.application_deadline" required />
                 </div>
                 <div class="col-md-6">
                     <label for="salary" class="form-label">Salary (INR)</label>
@@ -20,7 +21,8 @@
                 </div>
                 <div class="col-12">
                     <label for="description" class="form-label">Job Description *</label>
-                    <textarea class="form-control" id="description" v-model="form.job_description" rows="2" required></textarea>
+                    <textarea class="form-control" id="description" v-model="form.job_description" rows="2"
+                        required></textarea>
                 </div>
                 <div class="col-md-6">
                     <label for="eligible" class="form-label">Eligible Branches</label>
@@ -28,7 +30,8 @@
                 </div>
                 <div class="col-md-3">
                     <label for="cgpa" class="form-label">Minimum CGPA</label>
-                    <input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa" v-model="form.min_cgpa" />
+                    <input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa"
+                        v-model="form.min_cgpa" />
                 </div>
                 <div class="col-md-3">
                     <label for="eligible_year" class="form-label">Eligible Year</label>
@@ -36,7 +39,8 @@
                 </div>
                 <div class="col-12">
                     <label for="required_skills" class="form-label">Required Skills</label>
-                    <textarea class="form-control" id="required_skills" v-model="form.required_skills" rows="2"></textarea>
+                    <textarea class="form-control" id="required_skills" v-model="form.required_skills"
+                        rows="2"></textarea>
                 </div>
                 <div class="col-12">
                     <button class="btn btn-primary">Create Drive</button>
@@ -52,7 +56,9 @@
                         <th>Status</th>
                         <th>Deadline</th>
                         <th>Applicants</th>
+                        <th>Status</th>
                         <th>Manage</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,10 +67,22 @@
                         <td>{{ drive.status }}</td>
                         <td>{{ formatDate(drive.application_deadline) }}</td>
                         <td>{{ drive.applicant_count }}</td>
+                        <td>{{ drive.status }}</td>
                         <td>
-                            <router-link class="btn btn-outline-primary btn-sm" :to="`/company/drives/${drive.id}/applications`">
+                            <router-link class="btn btn-outline-primary btn-sm"
+                                :to="`/company/drives/${drive.id}/applications`">
                                 Applicants
                             </router-link>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-warning me-2" @click="driveAction(drive.id, 'close')">
+                                Close
+                            </button>
+
+                            <button class="btn btn-sm btn-danger" @click="driveAction(drive.id, 'remove')">
+                                Remove
+                            </button>
+
                         </td>
                     </tr>
                 </tbody>
@@ -102,6 +120,24 @@ export default {
         };
     },
     methods: {
+        async driveAction(id, action) {
+            if (!confirm("Are you sure?")) {
+                return;
+            }
+
+            try {
+                const data = await apiFetch(`/company/drives/${id}/action`, {
+                    method: "POST",
+                    body: { action },
+                });
+                this.message = data.message;
+                this.messageType = "success";
+                this.loadDrives();
+            } catch (error) {
+                this.message = error.message;
+                this.messageType = "danger";
+            }
+        },
         formatDate(value) {
             return value ? new Date(value).toLocaleString() : "N/A";
         },

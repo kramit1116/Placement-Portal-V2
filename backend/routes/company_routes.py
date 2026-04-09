@@ -171,3 +171,40 @@ def update_application(application_id):
     db.session.commit()
     cache.clear()
     return jsonify({'message': 'Application updated successfully', 'application': application.to_dict()}), 200
+
+@company_bp.route("/drives/<int:drive_id>/action", methods=["POST"])
+@company_required
+def company_drive_action(drive_id):
+    company = get_company_profile()
+
+    drive = Drive.query.filter_by(
+        id=drive_id,
+        company_id=company.id
+    ).first_or_404()
+
+    data = request.get_json()
+    action = data.get("action")
+
+    if action == "close":
+        drive.status = "closed"
+        db.session.commit()
+        cache.clear()
+        return jsonify({"message": "Drive closed successfully"})
+
+    if action == "remove":
+        applications_count = Application.query.filter_by(drive_id=drive.id).count()
+
+        if applications_count > 0:
+            drive.status = "closed"
+            db.session.commit()
+            cache.clear()
+            return jsonify({
+                "message": "Drive had applications, so it was closed instead of deleted"
+            })
+
+        db.session.delete(drive)
+        db.session.commit()
+        cache.clear()
+        return jsonify({"message": "Drive removed successfully"})
+
+    return jsonify({"message": "Invalid action"}), 400

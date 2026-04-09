@@ -1,6 +1,6 @@
 import os 
 from datetime import datetime
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request, current_app, Response
 from extensions import db, cache
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_
@@ -175,3 +175,55 @@ def my_applications():
     student = get_student_profile()
     applications = Application.query.filter_by(student_id=student.id).order_by(Application.updated_at.desc()).all()
     return jsonify([item.to_dict() for item in applications]), 200
+
+def build_confirmation_html(record):
+    joining_date = record.joining_date.strftime("%d-%m-%Y") if record.joining_date else "To be announced"
+    return f"""
+    <html>
+    <head>
+      <title>Placement Confirmation</title>
+      <style>
+        body {{ font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.6; }}
+        .card {{ border: 1px solid #ddd; padding: 24px; border-radius: 10px; }}
+        h1 {{ color: #0d6efd; }}
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>Placement Confirmation</h1>
+        <p>This is to confirm that <strong>{record.student_name}</strong> has been placed in <strong>{record.company_name}</strong>.</p>
+        <p><strong>Position:</strong> {record.job_title}</p>
+        <p><strong>Salary Package:</strong> {record.salary or "Not specified"}</p>
+        <p><strong>Joining Date:</strong> {joining_date}</p>
+        <p><strong>Generated On:</strong> {datetime.utcnow().strftime("%d-%m-%Y %H:%M UTC")}</p>
+      </div>
+    </body>
+    </html>
+    """
+
+@student_bp.route("/placements/<int:placement_id>/confirmation", methods=['GET'])
+@student_required
+def placement_confirmation(placement_id):
+    student = get_student_profile()
+    record = Placement.query.get_or_404(placement_id)
+    if record.student_id != student.id:
+        return jsonify({'message': "You can't do this for different student id, not allowed"}), 403
+    
+    html = build_confirmation_html(record)
+    headers = {
+        "Content-Type": "text/html",
+        "Content-Disposition": f"attachment; filename=placement_confirmation_{record.id}.html"
+    }
+    return Response(html, headers=headers)
+
+@student_bp.route("/placements", methods=['GET'])
+@student_required
+def my_placements():
+    student = get_student_profile()
+    placements = Placement.query.filter_by(student_id=student.id).order_by(Placement.id.desc()).all()
+    items = []
+    for record in placements:
+        item = record.to_dict()
+        item['confirmation_url'] = f"http://localhost:5000/api/student/placements/{record.id}/confirmation"
+        items.append(item)
+    return jsonify(items), 200

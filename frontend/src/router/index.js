@@ -17,6 +17,7 @@ import StudentApplicationsView from "../views/StudentApplicationsView.vue";
 import CompanyDriveApplicationsView from "../views/CompanyDriveApplicationsView.vue";
 import AdminStudentsView from "../views/AdminStudentsView.vue";
 import AdminApplications from "../views/AdminApplicationsView.vue";
+import StudentPlacementsView from "../views/StudentPlacementsView.vue";
 
 const routes = [
   {
@@ -44,7 +45,8 @@ const routes = [
   {path: "/student/dashboard", component: StudentDashboardView, meta: { role: "student" }},
   {path: "/student/drives", component: StudentDrivesView, meta: { role: "student" }},
   {path: '/student/profile', component: StudentProfileView, meta: { role: "student"}},
-  {path: '/student/applications', component: StudentApplicationsView, meta: { role: "student"}}
+  {path: '/student/applications', component: StudentApplicationsView, meta: { role: "student"}},
+  {path: '/student/placements', component: StudentPlacementsView, meta: { role: "student" }}
 
 ]
 const router = createRouter({
