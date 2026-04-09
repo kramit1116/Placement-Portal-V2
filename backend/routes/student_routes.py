@@ -1,7 +1,8 @@
 import os 
 from datetime import datetime
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from extensions import db, cache
+from werkzeug.utils import secure_filename
 from sqlalchemy import or_
 from models import  Application, CompanyProfile, Drive, Placement, User
 from routes.helpers import student_required, get_current_user, check_drive_eligibility
@@ -102,4 +103,75 @@ def apply_drive(drive_id):
     cache.clear()
     return jsonify({'message': "Application submitted successfully", "application": application.to_dict()}), 201
 
-     
+@student_bp.route('/profile', methods=['GET'])
+@student_required
+def get_profile():
+    student = get_student_profile()
+    return jsonify(student.to_dict()), 200
+
+@student_bp.route('/profile', methods=['PUT'])
+@student_required
+def update_profile():
+    student = get_student_profile()
+    data = request.get_json() or {}
+
+    if 'name' in data:
+        student.user.name = data['name'].strip()
+    for field in ['branch', 'phone', 'skills','education']:
+        if field in data:
+            setattr(student, field, str(data[field]).strip())
+    
+    if 'cgpa' in data:
+        try: 
+            student.cgpa = float(data['cgpa'])
+        except ValueError:
+            return jsonify({'message':'CGPA must be a number.'}), 400
+    
+    if 'year' in data:
+        try: 
+            student.year = int(data['year'])
+        except ValueError:
+            return jsonify({'message':'Year must be an integer.'}), 400
+    db.session.commit()
+    cache.clear()
+    return jsonify({'message': 'Profile updated successfully', 'profile': student.to_dict()}), 200
+
+ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@student_bp.route('/profile/resume', methods=['POST'])
+@student_required
+def upload_resume():
+    student = get_student_profile()
+    uploaded_file = request.files.get('resume')
+
+    if not uploaded_file or uploaded_file.filename == "":
+        return jsonify({'message': 'Please choose a file'}), 400
+    
+    if not allowed_file(uploaded_file.filename):
+        return jsonify({'message': 'Only pdf, doc and docx files are allowed.'}), 400
+    
+    filename = secure_filename(f"resume_{student.id}_{uploaded_file.filename}")
+    filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+    uploaded_file.save(filepath)
+    student.resume_filename = filename
+    db.session.commit()
+
+    return jsonify({'message': "Resume uploaded successfully", "filename": filename}), 200
+
+from flask import send_from_directory
+
+@student_bp.route('/resume/<filename>')
+def get_resume(filename):
+    return send_from_directory(
+        current_app.config['UPLOAD_FOLDER'],
+        filename
+    )
+
+@student_bp.route("/applications", methods=["GET"])
+@student_required
+def my_applications():
+    student = get_student_profile()
+    applications = Application.query.filter_by(student_id=student.id).order_by(Application.updated_at.desc()).all()
+    return jsonify([item.to_dict() for item in applications]), 200

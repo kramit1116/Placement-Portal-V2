@@ -15,7 +15,9 @@
                     </template>
                     <template v-if="role === 'student'">
                         <li class="nav-item"><router-link class="nav-link" to="/student/dashboard">Dashboard</router-link></li>
+                        <li class="nav-item"><router-link class="nav-link" to="/student/profile">Profile</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/student/drives">Drives</router-link></li>
+                        <li class="nav-item"><router-link class="nav-link" to="/student/applications">Applications</router-link></li>
                     </template>
                     <template v-if="role === 'company'">
                         <li class="nav-item"><router-link class="nav-link" to="/company/dashboard">Dashboard</router-link></li>
@@ -23,6 +25,7 @@
                         <li class="nav-item"><router-link class="nav-link" to="/company/drives">Drives</router-link></li>
                     </template>
                 </ul>
+
                 <div class="d-flex gap-2" v-if="auth">
                     <span class="navbar-text">{{ auth.user.email }}</span>
                     <button class="btn btn-outline-danger btn-sm" @click="logout">Logout</button>

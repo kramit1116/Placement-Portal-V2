@@ -19,3 +19,7 @@ class Config:
     CACHE_TYPE = "RedisCache"
     CACHE_REDIS_URL = REDIS_URL
     CACHE_DEFAULT_TIMEOUT = 120
+
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+    EXPORT_FOLDER = os.path.join(BASE_DIR, "exports")
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024
