@@ -7,7 +7,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0" v-if="auth">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0" v-if="auth">
                     <template v-if="role === 'admin'">
                         <li class="nav-item"><router-link class="nav-link" to="/admin/dashboard">Dashboard</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/admin/companies">Companies</router-link></li>

@@ -106,3 +106,68 @@ def update_profile():
     db.session.commit()
     cache.clear()
     return jsonify({'message': "Profile updated successfully", "company": company.to_dict()}), 200
+
+@company_bp.route('/drives/<int:drive_id>/applications', methods=['GET'])
+@company_required
+def drive_applications(drive_id):
+    company = get_company_profile()
+    drive = Drive.query.get_or_404(drive_id)
+    if drive.company_id != company.id:
+        return jsonify({'message': 'You do not have permission to view applications for this drive'}), 403
+    applications = Application.query.filter_by(drive_id=drive.id).order_by(Application.updated_at.desc()).all()
+    return jsonify({"drive":drive.to_dict(), "applications": [
+        {
+            **app.to_dict(),
+            "resume_filename": app.student.resume_filename 
+        }
+        for app in applications
+    ]}), 200
+
+@company_bp.route('/drives/<int:application_id>', methods=['PUT'])
+@company_required
+def update_application(application_id):
+    company = get_company_profile()
+    application = Application.query.get_or_404(application_id)
+    drive = Drive.query.get(application.drive_id)
+
+    if not drive or drive.company_id != company.id:
+        return jsonify({'message': 'You do not have permission to update this application'}), 403
+    
+    data = request.get_json() or {}
+    valid_statuses = ['applied','shortlisted','interview_scheduled','rejected','placed']
+
+    if "status" in data:
+        if data['status'] not in valid_statuses:
+            return jsonify({'message': f"Invalid status. Valid statuses are: {', '.join(valid_statuses)}"}), 400
+        application.status = data['status']
+    
+    if data.get("interview_datetime"):
+        try: 
+            application.interview_datetime = parse_iso_datetime(data['interview_datetime'])
+        except ValueError:
+            return jsonify({'message': "Interview datetime must be in ISO format"}), 400
+    
+    if "feedback" in data:
+        application.feedback = str(data.get("feedback","")).strip()
+
+    if application.status == 'placed':
+        existing = Placement.query.filter_by(application_id=application.id, drive_id=drive.id).first()
+        if not existing:
+            joining_date = None
+            if data.get("joining_date"):
+                try:
+                    joining_date = parse_iso_datetime(data['joining_date']).date()
+                except ValueError:
+                    return jsonify({'message': "Joining date must be in ISO format"}), 400
+            placement = Placement(
+                student_id=application.student_id,
+                company_id=company.id,
+                drive_id=drive.id,
+                job_title=data.get('job_title', drive.job_title).strip() or drive.job_title,
+                salary=data.get('salary', drive.salary).strip() or drive.salary,
+                joining_date=joining_date
+            )
+            db.session.add(placement)
+    db.session.commit()
+    cache.clear()
+    return jsonify({'message': 'Application updated successfully', 'application': application.to_dict()}), 200

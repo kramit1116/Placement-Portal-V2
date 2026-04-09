@@ -14,6 +14,7 @@ import StudentDrivesView from "../views/StudentDrivesView.vue";
 import CompanyProfileView from "../views/CompanyProfileView.vue";
 import StudentProfileView from "../views/StudentProfileView.vue";
 import StudentApplicationsView from "../views/StudentApplicationsView.vue";
+import CompanyDriveApplicationsView from "../views/CompanyDriveApplicationsView.vue";
 
 const routes = [
   {
@@ -35,6 +36,7 @@ const routes = [
   {path: "/company/dashboard", component: CompanyDashboardView, meta: { role: "company" }},
   {path: "/company/drives", component: CompanyDrivesView, meta: { role: "company" }},
   {path: '/company/profile', component: CompanyProfileView, meta: { role: "company"}},
+  {path: "/company/drives/:id/applications", component: CompanyDriveApplicationsView, meta: { role: "company" }},
 
   {path: "/student/dashboard", component: StudentDashboardView, meta: { role: "student" }},
   {path: "/student/drives", component: StudentDrivesView, meta: { role: "student" }},
