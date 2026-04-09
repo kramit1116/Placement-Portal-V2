@@ -151,7 +151,7 @@ def update_application(application_id):
         application.feedback = str(data.get("feedback","")).strip()
 
     if application.status == 'placed':
-        existing = Placement.query.filter_by(application_id=application.id, drive_id=drive.id).first()
+        existing = Placement.query.filter_by(student_id=application.student_id, drive_id=drive.id).first()
         if not existing:
             joining_date = None
             if data.get("joining_date"):
