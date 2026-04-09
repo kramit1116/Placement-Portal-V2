@@ -56,7 +56,6 @@
                         <th>Status</th>
                         <th>Deadline</th>
                         <th>Applicants</th>
-                        <th>Status</th>
                         <th>Manage</th>
                         <th>Actions</th>
                     </tr>
@@ -67,7 +66,6 @@
                         <td>{{ drive.status }}</td>
                         <td>{{ formatDate(drive.application_deadline) }}</td>
                         <td>{{ drive.applicant_count }}</td>
-                        <td>{{ drive.status }}</td>
                         <td>
                             <router-link class="btn btn-outline-primary btn-sm"
                                 :to="`/company/drives/${drive.id}/applications`">

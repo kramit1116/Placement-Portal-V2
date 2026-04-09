@@ -25,7 +25,8 @@
                         <td>{{ item.salary || "-" }}</td>
                         <td>{{ item.joining_date || "-" }}</td>
                         <td>
-                            <button class="btn btn-outline-success btn-sm" @click="downloadConfirmation(item)">Download</button>
+                            <button class="btn btn-outline-success btn-sm"
+                                @click="downloadConfirmation(item)">Download</button>
                         </td>
                     </tr>
                 </tbody>
@@ -40,7 +41,7 @@ import { apiFetch, downloadWithToken } from "../services/api";
 
 export default {
     name: "StudentPlacementsView",
-    components: { AlertBox},
+    components: { AlertBox },
     data() {
         return {
             placements: [],
@@ -60,7 +61,7 @@ export default {
         async downloadConfirmation(item) {
             try {
                 await downloadWithToken(`/student/placements/${item.id}/confirmation`,
-                    `placemment_confirmation_${item.id}.html`
+                    `placement_confirmation_${item.id}.html`
                 );
             } catch (error) {
                 this.message = error.message;

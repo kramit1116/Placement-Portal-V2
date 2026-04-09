@@ -123,7 +123,7 @@ def drive_applications(drive_id):
         for app in applications
     ]}), 200
 
-@company_bp.route('/drives/<int:application_id>', methods=['PUT'])
+@company_bp.route('/applications/<int:application_id>', methods=['PUT'])
 @company_required
 def update_application(application_id):
     company = get_company_profile()
