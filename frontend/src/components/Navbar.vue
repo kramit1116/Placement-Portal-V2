@@ -13,6 +13,7 @@
                         <li class="nav-item"><router-link class="nav-link" to="/admin/students">Students</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/admin/companies">Companies</router-link></li>
                         <li class="nav-item"><router-link class="nav-link" to="/admin/drives">Drives</router-link></li>
+                        <li class="nav-item"><router-link class="nav-link" to="/admin/applications">Applications</router-link></li>
                     </template>
                     <template v-if="role === 'student'">
                         <li class="nav-item"><router-link class="nav-link" to="/student/dashboard">Dashboard</router-link></li>

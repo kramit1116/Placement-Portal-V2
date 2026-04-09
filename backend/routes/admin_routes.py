@@ -145,4 +145,11 @@ def student_action(student_id):
      db.session.commit()
      return jsonify({'message':'Student updated successfully'}), 200
 
-    
+@admin_bp.route('/applications', methods=['GET'])
+@admin_required
+def list_applications():
+    applications = Application.query.order_by(Application.updated_at.desc()).all()
+    return jsonify([{
+        **app.to_dict(),
+        "resume_filename": app.student.resume_filename
+    } for app in applications]), 200
