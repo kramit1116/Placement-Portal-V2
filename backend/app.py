@@ -9,7 +9,7 @@ from routes.company_routes import company_bp
 from routes.auth_routes import auth_bp 
 
 from config import Config 
-from extensions import db, jwt, cache
+from extensions import db, jwt, cache, init_celery, jwt, mail
 from models import create_admin
 
 def create_app():
@@ -22,6 +22,7 @@ def create_app():
 
     db.init_app(app)
     jwt.init_app(app)
+    mail.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": app.config['CORS_ORIGINS']}})
     
     try:
@@ -36,6 +37,8 @@ def create_app():
     with app.app_context():
         db.create_all()
         create_admin()
+
+    init_celery(app)
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(admin_bp, url_prefix='/api/admin')

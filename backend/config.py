@@ -20,6 +20,14 @@ class Config:
     CACHE_REDIS_URL = REDIS_URL
     CACHE_DEFAULT_TIMEOUT = 120
 
+    MAIL_SERVER=os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT', 587))
+    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "True").lower() == "true"
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME',"")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+    MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "kramit1116@gmail.com")
+    MAIL_SUPPRESS_SEND = os.environ.get("MAIL_SUPPRESS_SEND", "True").lower() == "true"
+
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
     EXPORT_FOLDER = os.path.join(BASE_DIR, "exports")
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024

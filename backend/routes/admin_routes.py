@@ -153,3 +153,11 @@ def list_applications():
         **app.to_dict(),
         "resume_filename": app.student.resume_filename
     } for app in applications]), 200
+
+@admin_bp.route('/reports/monthly/send', methods=['POST'])
+@admin_required
+def send_report_now():
+    from tasks import send_monthly_report 
+
+    task = send_monthly_report.delay()
+    return jsonify({"message":"Monthly report job started", "task_id":task.id}), 202

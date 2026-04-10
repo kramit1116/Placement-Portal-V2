@@ -227,3 +227,41 @@ def my_placements():
         item['confirmation_url'] = f"http://localhost:5000/api/student/placements/{record.id}/confirmation"
         items.append(item)
     return jsonify(items), 200
+
+@student_bp.route("/export/applications", methods=["POST"])
+@student_required
+def export_applications():
+    student = get_student_profile()
+    user = get_current_user()
+    from tasks import export_student_applications_csv
+
+    try:
+        task = export_student_applications_csv.delay(student.id, user.email)
+        return jsonify({"message": "Export started", "task_id": task.id, "mode": "async"}), 202
+    except Exception:
+        filename = export_student_applications_csv(student.id, user.email)
+        return jsonify({"message": "Export completed", "filename": filename, "mode": "sync"}), 200
+
+
+@student_bp.route("/export/<task_id>", methods=["GET"])
+@student_required
+def export_status(task_id):
+    from tasks import export_student_applications_csv
+
+    result = export_student_applications_csv.AsyncResult(task_id)
+    if result.state == "PENDING":
+        return jsonify({"status": "pending"}), 200
+    if result.state == "SUCCESS":
+        return jsonify({"status": "done", "filename": result.result}), 200
+    if result.state == "FAILURE":
+        return jsonify({"status": "failed", "message": "Export failed"}), 200
+    return jsonify({"status": result.state.lower()}), 200
+
+
+@student_bp.route("/export/download/<filename>", methods=["GET"])
+@student_required
+def download_export(filename):
+    student = get_student_profile()
+    if not filename.startswith(f"applications_{student.id}_"):
+        return jsonify({"message": "Not allowed"}), 403
+    return send_from_directory(current_app.config["EXPORT_FOLDER"], filename, as_attachment=True)
