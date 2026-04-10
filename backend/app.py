@@ -9,7 +9,7 @@ from routes.company_routes import company_bp
 from routes.auth_routes import auth_bp 
 
 from config import Config 
-from extensions import db, jwt, cache, init_celery, jwt, mail
+from extensions import db, jwt, cache, init_celery, mail
 from models import create_admin
 
 def create_app():
@@ -29,7 +29,7 @@ def create_app():
         import redis
         client = redis.from_url(app.config['REDIS_URL'])
         client.ping()
-        client.init_app(app)
+        cache.init_app(app)
     except Exception:
         app.config["CACHE_TYPE"] = "SimpleCache"
         cache.init_app(app)

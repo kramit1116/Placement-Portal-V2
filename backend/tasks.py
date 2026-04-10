@@ -53,13 +53,15 @@ def send_daily_reminders():
         if scheduled_interviews:
             interview_text = "\n".join([f"- {app.drive.job_title} at {app.drive.company.user.name} (Interview: {app.interview_datetime.strftime('%d-%m-%Y %H:%M')})" for app in scheduled_interviews])
 
+        drive_section = drive_text if drive_text else "No new placement drive reminders."
+        interview_section = interview_text if interview_text else "No upcoming interviews."
+
         body = (
             f"Hello {user.name}, \n\n"
-            f"Upcoming Placement Drives remineders:\n{drive_text or "No new placement drive reminders."}\n\n"
-            f"Scheduled interviews:\n{interview_text or "No upcoming interviews."}\n\n"
+            f"Upcoming Placement Drives reminders:\n{drive_section}\n\n"
+            f"Scheduled interviews:\n{interview_section}\n\n"
             f"Warm regards,\n Placement Portal Team"
         )
-
         try:
             msg = Message(subject="Placement Portal Daily Reminder", recipients=[user.email], body=body)
             mail.send(msg)
