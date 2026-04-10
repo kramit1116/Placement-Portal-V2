@@ -149,11 +149,11 @@ celery.conf.timezone = "Asia/Kolkata"
 celery.conf.beat_schedule = {
     "daily_reminders" : {
         "task" : "tasks.send_daily_reminders",
-        "schedule" : crontab(hour=21, minute=3)
+        "schedule" : crontab(hour=1, minute=52)
     },
     "monthly_report" : {
         'task' : "tasks.send_monthly_report",
-        'schedule' : crontab(hour=15, minute=0, day_of_month=1)
+        'schedule' : crontab(hour=1, minute=52, day_of_month=11)
     },
 }
         

@@ -191,7 +191,7 @@ def build_confirmation_html(record):
     <body>
       <div class="card">
         <h1>Placement Confirmation</h1>
-        <p>This is to confirm that <strong>{record.student_name}</strong> has been placed in <strong>{record.company_name}</strong>.</p>
+        <p>This is to confirm that <strong>{record.student.user.name}</strong> has been placed in <strong>{record.drive.company.user.name}</strong>.</p>
         <p><strong>Position:</strong> {record.job_title}</p>
         <p><strong>Salary Package:</strong> {record.salary or "Not specified"}</p>
         <p><strong>Joining Date:</strong> {joining_date}</p>
