@@ -99,7 +99,7 @@ class Drive(db.Model):
     eligible_branches = db.Column(db.String(200), default='all')
     salary = db.Column(db.String(50), nullable=True)
     application_deadline = db.Column(db.DateTime, nullable=False)
-    status = db.Column(db.String(20), default='pending') # 'pending', 'approved', 'rejected', 'closed'
+    status = db.Column(db.String(20), default='pending') # 'pending', 'approved', 'rejected', 'closed', cancelled
     eligible_year = db.Column(db.Integer, default=0) 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 

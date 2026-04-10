@@ -134,7 +134,7 @@ def update_application(application_id):
         return jsonify({'message': 'You do not have permission to update this application'}), 403
     
     data = request.get_json() or {}
-    valid_statuses = ['applied','shortlisted','interview_scheduled','rejected','placed']
+    valid_statuses = ['applied','shortlisted','interview_scheduled','rejected','placed', 'selected']
 
     if "status" in data:
         if data['status'] not in valid_statuses:

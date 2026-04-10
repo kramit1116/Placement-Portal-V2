@@ -57,13 +57,13 @@ def company_action(company_id):
         user.is_active = False
         if user.role == 'company' and user.company_profile:
             for drive in user.company_profile.drives:
-                drive.approval_status = 'cancelled'
+                drive.status = 'cancelled'
     elif action == "unblacklist" and user :
         user.is_active = True
         if user.role == 'company' and user.company_profile:
             for drive in user.company_profile.drives:
-                if drive.approval_status == 'cancelled':
-                    drive.approval_status = 'approved'
+                if drive.status == 'cancelled':
+                    drive.status = 'approved'
     else: 
         return jsonify({'message':'Invalid action'}), 400
     db.session.commit()

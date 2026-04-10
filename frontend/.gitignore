@@ -15,8 +15,7 @@ coverage
 *.local
 
 # Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+
 .idea
 *.suo
 *.ntvs*
@@ -40,11 +39,7 @@ __screenshots__/
 
 node_modules/
 
-.vscode/
-.idea/
-.editorconfig
-.oxlintrc.json
-.prettier*.*json
 
-eslint.config.js
+
+
 
