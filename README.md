@@ -3,6 +3,8 @@
 A web app for one placement season of a college. Companies post drives, students apply, and the placement office approves
 both and sees everything. Every application moves along the same five steps: applied, shortlisted, interview, selected, placed.
 
+**[Open the demo](https://placement-portal-v2-five.vercel.app)** and look around as a student, a company or the placement office. No password needed.
+
 It is the second version, made for the MAD 2 course project: a Flask API with a Vue app that you can also install on a phone.
 
 ![A company moves its candidates from stage to stage on a board](docs/board.png)
