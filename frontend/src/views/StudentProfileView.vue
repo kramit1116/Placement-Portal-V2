@@ -1,148 +1,179 @@
 <template>
-    <div class="row">
-        <div class="col-lg-8">
-            <div class="page-card mb-4">
-                <h2 class="mb-3">Student Profile</h2>
-                <AlertBox :message="message" :type="messageType" />
-
-                <form @submit.prevent="saveProfile" class="row g-3">
-                    <div class="col-md-6">
-                        <label for="name" class="form-label">Name</label>
-                        <input type="text" class="form-control" id="name" v-model="form.name" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="roll_no" class="form-label">Roll Number</label>
-                        <input type="text" class="form-control" id="roll_no" v-model="form.roll_no" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="branch" class="form-label">Branch</label>
-                        <input type="text" class="form-control" id="branch" v-model="form.branch" />
-                    </div>
-                    <div class="col-md-4">
-                        <label for="cgpa" class="form-label">CGPA</label>
-                        <input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa"
-                            v-model.number="form.cgpa" />
-                    </div>
-                    <div class="col-md-4">
-                        <label for="year" class="form-label">Year</label>
-                        <input type="number" min="1" max="42" class="form-control" id="year"
-                            v-model.number="form.year" />
-                    </div>
-                    <div class="col-md-5">
-                        <label for="phone" class="form-label">Phone Number</label>
-                        <input type="text" class="form-control" id="phone" v-model.trim="form.phone" />
-                    </div>
-                    <div class="col-12">
-                        <label for="skills" class="form-label">Skills</label>
-                        <textarea class="form-control" id="skills" v-model='form.skills' rows='2'></textarea>
-                    </div>
-                    <div class="col-12">
-                        <label for="education_details" class="form-label">Education Details</label>
-                        <textarea class="form-control" id="education_details" v-model="form.education" rows='2'
-                            placeholder="Education details (e.g. 10th, 12th, B.Tech details)"></textarea>
-                    </div>
-                    <div class="col-12">
-                        <button class="btn btn-primary">Save Profile</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="page-card">
-                <h5 class="mb-3">Upload Resume</h5>
-                <form @submit.prevent="uploadResume">
-                    <div class="mb-3">
-                        <input ref="resumeFile" type="file" class="form-control">
-                    </div>
-                    <button class="btn btn-outline-primary">Upload</button>
-                    <template v-if="form.resume_filename">
-                        <div class="small-text mt-2">Current file: {{ form.resume_filename }}</div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-2"
-                            @click="openResume(form.resume_filename)">
-                            View Resume
-                        </button>
-                    </template>
-                </form>
-            </div>
-        </div>
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>Your profile</h1>
+        <p>Companies you apply to see all of this.</p>
+      </div>
     </div>
+
+    <section v-if="!form" class="sheet"><ListState :problem="problem" @retry="reload()" /></section>
+    <div v-else class="columns">
+      <form class="sheet sheet-body form" @submit.prevent="saveProfile">
+        <AlertBox :message="message" type="danger" />
+        <label class="field half">
+          <span>Name</span>
+          <input v-model.trim="form.name" maxlength="100" autocomplete="name" :disabled="form.is_demo" required />
+        </label>
+        <label class="field half">
+          <span>Roll number</span>
+          <input :value="form.roll_no" disabled />
+        </label>
+        <label class="field third">
+          <span>Branch</span>
+          <BranchSelect v-model="form.branch" :disabled="form.marks_locked" required />
+        </label>
+        <label class="field third">
+          <span>Year of study</span>
+          <input v-model="form.year" type="number" min="1" max="6" inputmode="numeric" :disabled="form.marks_locked" required />
+        </label>
+        <label class="field third">
+          <span>CGPA</span>
+          <input v-model="form.cgpa" type="number" step="0.01" min="0" max="10" inputmode="decimal" :disabled="form.marks_locked" required />
+        </label>
+        <p v-if="form.marks_locked" class="hint locked">
+          <AppIcon name="lock" :size="17" />You have applied with this branch, year and CGPA. If one is wrong, the placement office can
+          correct it.
+        </p>
+        <label class="field half">
+          <span>Phone number</span>
+          <input v-model.trim="form.phone" type="tel" autocomplete="tel" maxlength="15" />
+        </label>
+        <label class="field">
+          <span>Skills</span>
+          <textarea v-model.trim="form.skills" maxlength="500" rows="2" placeholder="Python, SQL, public speaking"></textarea>
+          <small>Separate them with commas.</small>
+        </label>
+        <label class="field">
+          <span>Education</span>
+          <textarea v-model.trim="form.education" maxlength="1000" rows="4" placeholder="12th, 10th and other degrees, with marks"></textarea>
+        </label>
+        <div><button class="button button-main" :disabled="saving">{{ saving ? 'Saving' : 'Save profile' }}</button></div>
+      </form>
+
+      <section class="sheet" aria-labelledby="resume">
+        <div class="sheet-head"><h2 id="resume">Resume</h2></div>
+        <form class="sheet-body resume" @submit.prevent="uploadResume">
+          <AlertBox :message="resumeProblem" type="danger" />
+          <a v-if="answer.resume_filename" class="file" :href="`/api/resumes/${answer.id}`" target="_blank" rel="noopener">
+            <AppIcon name="file" />{{ answer.resume_filename }}
+          </a>
+          <p v-else class="muted">You have not uploaded one yet.</p>
+          <label class="field">
+            <span>{{ answer.resume_filename ? 'Replace it with' : 'Choose a file' }}</span>
+            <input ref="resumeFile" type="file" accept=".pdf,.doc,.docx" @change="chosen = $event.target.files[0]?.name || ''" />
+            <small>PDF, DOC or DOCX, at most 2 MB.</small>
+          </label>
+          <p v-if="meta.demo" class="hint">Other visitors of the demo can open this file. Do not upload your real resume.</p>
+          <button class="button" :disabled="!chosen || uploading">{{ uploading ? 'Uploading' : 'Upload' }}</button>
+        </form>
+      </section>
+    </div>
+  </div>
 </template>
 
 <script>
-import AlertBox from "../components/AlertBox.vue";
-import { apiFetch } from "../services/api";
+import AlertBox from '../components/AlertBox.vue'
+import AppIcon from '../components/AppIcon.vue'
+import BranchSelect from '../components/BranchSelect.vue'
+import ListState from '../components/ListState.vue'
+import { apiFetch, meta, refreshSession, remember } from '../services/api'
+import { tell } from '../services/notes'
+import { page } from '../services/page'
+
+const LARGEST = 2 * 1024 * 1024
 
 export default {
-    name: "StudentProfileView",
-    components: { AlertBox },
-    data() {
-        return {
-            form: {
-                name: "",
-                roll_no: "",
-                branch: "",
-                cgpa: null,
-                year: null,
-                phone: "",
-                skills: "",
-                education: "",
-                resume_filename: ""
-            },
-            message: "",
-            messageType: 'info',
-        };
+  name: 'StudentProfileView',
+  components: { AlertBox, AppIcon, BranchSelect, ListState },
+  mixins: [page(() => '/student/profile')],
+  data() {
+    return {
+      meta,
+      form: null,
+      message: '',
+      saving: false,
+      chosen: '',
+      resumeProblem: '',
+      uploading: false,
+    }
+  },
+  watch: {
+    // News from the server never overwrites what somebody is typing.
+    answer: {
+      immediate: true,
+      handler(profile, before) {
+        if (!profile) return
+        const untouched = !this.form || JSON.stringify(this.form) === JSON.stringify(before)
+        if (untouched) this.form = { ...profile }
+      },
     },
-    methods: {
-        openResume(filename) {
-            window.open(`http://localhost:5000/api/student/resume/${filename}`, "_blank");
-        },
-        async loadProfile() {
-            try {
-                this.form = await apiFetch("/student/profile");
-            } catch (error) {
-                this.message = error.message;
-                this.messageType = "danger";
-            }
-        },
-        async saveProfile() {
-            try {
-                const data = await apiFetch("/student/profile", {
-                    method: "PUT",
-                    body: this.form,
-                });
-                this.message = data.message;
-                this.messageType = "success";
-            } catch (error) {
-                this.message = error.message;
-                this.messageType = "danger";
-            }
-        },
-        async uploadResume() {
-            const file = this.$refs.resumeFile.files[0];
-            if (!file) {
-                this.message = "Please select a resume file to upload.";
-                this.messageType = "warning";
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append("resume", file);
-
-            try {
-                const data = await apiFetch("/student/profile/resume", {
-                    method: "POST",
-                    body: formData,
-                });
-                this.message = data.message;
-                this.messageType = "success";
-                this.loadProfile();
-            } catch (error) {
-                this.message = error.message;
-                this.messageType = "danger";
-            }
-        },
+  },
+  methods: {
+    async saveProfile() {
+      this.saving = true
+      this.message = ''
+      try {
+        const data = await apiFetch('/student/profile', { method: 'PUT', body: this.form })
+        this.form = { ...data.profile }
+        remember(this.path, data.profile)
+        refreshSession()
+        tell('Your profile is saved.')
+      } catch (error) {
+        this.message = error.message
+      } finally {
+        this.saving = false
+      }
     },
-    mounted() {
-        this.loadProfile();
+    async uploadResume() {
+      const file = this.$refs.resumeFile.files[0]
+      this.resumeProblem = ''
+      if (!file) return
+      if (file.size > LARGEST) {
+        this.resumeProblem = 'The file can have at most 2 MB.'
+        return
+      }
+      const formData = new FormData()
+      formData.append('resume', file)
+      this.uploading = true
+      try {
+        const data = await apiFetch('/student/profile/resume', { method: 'POST', body: formData })
+        remember(this.path, { ...this.answer, resume_filename: data.filename })
+        this.$refs.resumeFile.value = ''
+        this.chosen = ''
+        tell('Your resume is uploaded.')
+      } catch (error) {
+        this.resumeProblem = error.message
+      } finally {
+        this.uploading = false
+      }
     },
-};
+  },
+}
 </script>
+
+<style scoped>
+.locked {
+  display: flex;
+  gap: 8px;
+  margin-top: -6px;
+}
+
+.resume {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+input[type='file'] {
+  max-width: 100%;
+}
+</style>
