@@ -1,88 +1,77 @@
 <template>
-    <div class="row">
-        <div class="col-lg-8">
-            <h2 class="mb-3">Company Profile</h2>
-            <AlertBox :message="message" :type="messageType" />
-
-            <form @submit.prevent="saveProfile" class="row g-3">
-                <div class="col-md-6">
-                    <label for="name" class="form-label">Company Name</label>
-                    <input type="text" class="form-control" id="name" v-model="form.name" />
-                </div>
-                <div class="col-md-6">
-                    <label for="industry" class="form-label">Industry</label>
-                    <input type="text" class="form-control" id="industry" v-model="form.industry" />
-                </div>
-                <div class="col-md-6">
-                    <label for="location" class="form-label">Location</label>
-                    <input type="text" class="form-control" id="location" v-model="form.location" />
-                </div>
-                <div class="col-md-6">
-                    <label for="hr_contact" class="form-label">HR Contact</label>
-                    <input type="text" class="form-control" id="hr_contact" v-model="form.hr_contact" />
-                </div>
-                <div class="col-md-6">
-                    <label for="website" class="form-label">Website</label>
-                    <input type="url" class="form-control" id="website" v-model="form.website" />
-                </div>
-                <div class="col-12">
-                    <label for="description" class="form-label">Company Description</label>
-                    <textarea class="form-control" id="description" v-model="form.description" rows="3"></textarea>
-                </div>
-                <div class="col-12">
-                    <button class="btn btn-primary">Save Profile</button>
-                </div>
-            </form>
-        </div>
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>Company profile</h1>
+        <p>Students read this next to each of your drives.</p>
+      </div>
     </div>
+    <section v-if="!form" class="sheet"><ListState :problem="problem" @retry="reload()" /></section>
+    <form v-else class="sheet sheet-body form narrow" @submit.prevent="saveProfile">
+      <AlertBox :message="message" type="danger" />
+      <label class="field half">
+        <span>Company name</span>
+        <input v-model.trim="form.name" maxlength="100" autocomplete="organization" :disabled="form.is_demo" required />
+        <small v-if="form.is_demo">The demo account is shared, so its name stays.</small>
+      </label>
+      <label class="field half">
+        <span>Email</span>
+        <input :value="form.email" disabled />
+      </label>
+      <CompanyFields :value="form" />
+      <div><button class="button button-main" :disabled="saving">{{ saving ? 'Saving' : 'Save profile' }}</button></div>
+    </form>
+  </div>
 </template>
 
 <script>
-import AlertBox from "../components/AlertBox.vue";
-import { apiFetch  } from "../services/api";
+import AlertBox from '../components/AlertBox.vue'
+import CompanyFields from '../components/CompanyFields.vue'
+import ListState from '../components/ListState.vue'
+import { apiFetch, refreshSession, remember } from '../services/api'
+import { tell } from '../services/notes'
+import { page } from '../services/page'
 
 export default {
-    name: "CompanyProfileView",
-    components: { AlertBox },
-    data() {
-        return {
-            form: {
-                name: "",
-                industry: "",
-                location: "",
-                hr_contact: "",
-                website: "",
-                description: ""
-            },
-            message: "",
-            messageType: 'info',
-        };
+  name: 'CompanyProfileView',
+  components: { AlertBox, CompanyFields, ListState },
+  mixins: [page(() => '/company/profile')],
+  data() {
+    return { form: null, message: '', saving: false }
+  },
+  watch: {
+    // News from the server never overwrites what somebody is typing.
+    answer: {
+      immediate: true,
+      handler(profile, before) {
+        if (!profile) return
+        const untouched = !this.form || JSON.stringify(this.form) === JSON.stringify(before)
+        if (untouched) this.form = { ...profile }
+      },
     },
-    methods: {
-        async loadProfile() {
-            try {
-                this.form = await apiFetch("/company/profile");
-            } catch (error) {
-                this.message = error.message;
-                this.messageType = "danger";
-            }
-        },
-        async saveProfile() {
-            try {
-                const data = await apiFetch("/company/profile", {
-                    method: "PUT",
-                    body: this.form,
-                });
-                this.message = data.message;
-                this.messageType = "success";
-            } catch (error) {
-                this.message = error.message;
-                this.messageType = "danger";
-            }
-        },
+  },
+  methods: {
+    async saveProfile() {
+      this.saving = true
+      this.message = ''
+      try {
+        const data = await apiFetch('/company/profile', { method: 'PUT', body: this.form })
+        this.form = { ...data.company }
+        remember(this.path, data.company)
+        refreshSession()
+        tell('The profile is saved.')
+      } catch (error) {
+        this.message = error.message
+      } finally {
+        this.saving = false
+      }
     },
-    mounted() {
-        this.loadProfile();
-    },
-};
+  },
+}
 </script>
+
+<style scoped>
+.narrow {
+  max-width: 820px;
+}
+</style>
