@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placement confirmation, {{ record.student.user.name }}</title>
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; color: #12262b; max-width: 640px; margin: 48px auto; padding: 0 20px; }
+    header { border-bottom: 6px solid #0b4f5a; padding-bottom: 12px; margin-bottom: 28px; }
+    h1 { font-size: 26px; margin: 0; }
+    dl { display: grid; grid-template-columns: 150px 1fr; gap: 10px 20px; margin: 28px 0; }
+    dt { color: #4c6066; }
+    dd { margin: 0; font-weight: 600; }
+    footer { color: #4c6066; font-size: 14px; border-top: 1px solid #d5dfe0; padding-top: 12px; }
+    @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 12px; } }
+  </style>
+</head>
+<body>
+  <header><h1>Placement confirmation</h1></header>
+  <p>{{ record.student.user.name }} (roll number {{ record.student.roll_no }}) has been placed at {{ record.company.user.name }}.</p>
+  <dl>
+    <dt>Position</dt><dd>{{ record.job_title }}</dd>
+    <dt>Salary package</dt><dd>{{ record.salary or 'Not specified' }}</dd>
+    <dt>Joining date</dt><dd>{{ joining_date }}</dd>
+  </dl>
+  <footer>Made by the Placement Portal on {{ generated_on }}, Indian time.</footer>
+</body>
+</html>
