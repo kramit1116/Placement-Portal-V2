@@ -40,7 +40,7 @@
                 aria-keyshortcuts="Shift+ArrowRight Shift+ArrowLeft Enter" @focus="focused = item.id" @keydown="onKey($event, item)"
                 @click="openCard(item)">
                 <span class="name">{{ item.student_name }}</span>
-                <span class="cgpa number">{{ item.student_cgpa }}</span>
+                <span class="cgpa number">{{ marks(item.student_cgpa) }}</span>
                 <span class="line">{{ item.student_branch }}</span>
                 <span v-if="!item.student_is_active" class="tag tag-stop">Blacklisted</span>
                 <span v-else-if="column.status === 'interview_scheduled'" class="tag" :class="{ 'tag-soon': near(item) }">{{ time(item.interview_datetime) }}</span>
@@ -76,7 +76,7 @@ import CandidateDialog from '../components/CandidateDialog.vue'
 import DriveStatus from '../components/DriveStatus.vue'
 import ListState from '../components/ListState.vue'
 import { apiFetch, remember } from '../services/api'
-import { APPLICATION_STAGES, STAGE_NAMES, count, isUrgent, matches, showDate, showTime } from '../services/format'
+import { APPLICATION_STAGES, STAGE_NAMES, count, isUrgent, matches, showDate, showMarks, showTime } from '../services/format'
 import { ask, glide, tell } from '../services/notes'
 import { filters, page } from '../services/page'
 
@@ -132,6 +132,7 @@ export default {
   },
   methods: {
     time: showTime,
+    marks: showMarks,
     date: showDate,
     near: (item) => isUrgent(item.interview_datetime),
     order(status) {
@@ -304,6 +305,7 @@ export default {
 }
 
 .board {
+  position: relative; /* keeps the hidden labels inside, or they would widen the page */
   display: grid;
   grid-template-columns: repeat(6, minmax(196px, 1fr));
   gap: 10px;

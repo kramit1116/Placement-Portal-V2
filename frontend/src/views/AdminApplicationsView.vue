@@ -46,7 +46,7 @@
         {{ isFiltered ? 'Try fewer letters, or show all of them.' : 'They show up here as soon as students apply.' }}
         <template v-if="isFiltered" #action><button class="button" type="button" @click="clearFilters">Show all applications</button></template>
       </ListState>
-      <p v-if="more" class="more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
+      <p v-if="more" class="show-more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
     </section>
 
     <AppDialog :open="Boolean(opened)" :title="opened?.student_name" side @close="open(null)">

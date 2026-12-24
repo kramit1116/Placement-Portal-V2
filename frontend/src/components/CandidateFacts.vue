@@ -6,7 +6,7 @@
     <dt>Studies</dt>
     <dd>{{ application.student_branch }}, {{ year }}</dd>
     <dt>CGPA</dt>
-    <dd>{{ application.student_cgpa }}</dd>
+    <dd>{{ marks }}</dd>
     <dt>Skills</dt>
     <dd>{{ application.student_skills || 'None given' }}</dd>
     <template v-if="application.student_education">
@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import { showTime, yearName } from '../services/format'
+import { showMarks, showTime, yearName } from '../services/format'
 
 export default {
   name: 'CandidateFacts',
@@ -40,6 +40,9 @@ export default {
   computed: {
     year() {
       return yearName(this.application.student_year)
+    },
+    marks() {
+      return showMarks(this.application.student_cgpa)
     },
     applied() {
       return showTime(this.application.applied_at)

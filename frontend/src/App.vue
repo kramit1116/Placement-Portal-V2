@@ -7,7 +7,7 @@
   <main id="content" tabindex="-1">
     <router-view v-slot="{ Component }">
       <!-- A new person never sees the page of the one before. -->
-      <component :is="Component" :key="$route.path + (session.auth?.user.id || '')" />
+      <component :is="Component" v-if="!needed || needed === role" :key="$route.path + (session.auth?.user.id || '')" />
     </router-view>
   </main>
   <AppNotes />
@@ -27,11 +27,18 @@ export default {
   data() {
     return { session, pwa }
   },
+  computed: {
+    needed() {
+      return this.$route.meta.role
+    },
+    role() {
+      return this.session.auth?.user.role
+    },
+  },
   watch: {
     // The session can end anywhere: blacklisted, expired, logged out in another tab.
-    'session.auth.user.role'(role) {
-      const needed = this.$route.meta.role
-      if (needed && needed !== role) {
+    role(role) {
+      if (this.needed && this.needed !== role) {
         if (!role) session.next = session.notice ? this.$route.fullPath : ''
         this.$router.replace(getDashboardRoute(getRole()))
       } else if (role && this.$route.meta.guest) {

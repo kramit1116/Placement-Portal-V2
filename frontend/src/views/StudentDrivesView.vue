@@ -249,6 +249,7 @@ export default {
 .beside > :last-child {
   position: sticky;
   bottom: 0;
+  width: calc(100% + 48px);
   margin: 8px -24px 0;
   padding: 14px 24px;
   border-top: 1px solid var(--line);

@@ -358,7 +358,7 @@ textarea {
   width: 100%;
   min-height: 42px;
   padding: 8px 11px;
-  border: 1px solid #8ea2a6;
+  border: 1px solid #7d9196;
   border-radius: 6px;
   background: var(--sheet);
 }
@@ -449,7 +449,24 @@ input[type='radio'] {
   padding: 9px 16px;
   border-top: 1px solid var(--line);
   vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+.rows .main,
+.rows .words {
   overflow-wrap: anywhere;
+}
+
+.rows .number,
+.rows .button {
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .rows th,
+  .rows td {
+    padding-inline: 10px;
+  }
 }
 
 .rows .right {
@@ -480,6 +497,12 @@ input[type='radio'] {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
+}
+
+@media (min-width: 761px) {
+  .rows .button-stop {
+    border-color: transparent;
+  }
 }
 
 @media (max-width: 760px) {
@@ -661,13 +684,27 @@ input[type='radio'] {
   .button-small {
     min-height: 42px;
   }
+
+  /* Only the sign, next to the title. The word stays there for screen readers. */
+  .page-head:has(> .button-quiet) {
+    flex-wrap: nowrap;
+    align-items: start;
+  }
+
+  .page-head > .button-quiet {
+    flex: none;
+    gap: 0;
+    min-width: 42px;
+    padding: 0;
+    font-size: 0;
+  }
 }
 
 .ends {
   justify-content: flex-end;
 }
 
-.more {
+.show-more {
   padding: 14px 16px;
   border-top: 1px solid var(--line);
   text-align: center;

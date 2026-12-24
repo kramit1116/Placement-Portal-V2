@@ -28,7 +28,7 @@
             <td class="main"><button type="button" class="link-button" @click="open(student)">{{ student.name }}</button></td>
             <td class="number" data-label="Roll number">{{ student.roll_no }}</td>
             <td data-label="Branch">{{ student.branch }}, {{ year(student.year) }}</td>
-            <td class="right number" data-label="CGPA">{{ student.cgpa }}</td>
+            <td class="right number" data-label="CGPA">{{ marks(student.cgpa) }}</td>
             <td class="right number" data-label="Applied">{{ student.application_count }}</td>
             <td class="plain" :class="{ nothing: state(student) === 'active' }">
               <span v-if="state(student) !== 'active'" class="tag" :class="student.is_active ? 'tag-deep' : 'tag-stop'">{{ statuses[state(student)] }}</span>
@@ -43,7 +43,7 @@
         {{ isFiltered ? 'Try fewer letters, or show all of them.' : 'Students register themselves on the login page.' }}
         <template v-if="isFiltered" #action><button class="button" type="button" @click="clearFilters">Show all students</button></template>
       </ListState>
-      <p v-if="more" class="more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
+      <p v-if="more" class="show-more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
     </section>
 
     <AppDialog :open="Boolean(opened)" :title="opened?.name" side @close="open(null)">
@@ -101,7 +101,7 @@ import BranchSelect from '../components/BranchSelect.vue'
 import ListState from '../components/ListState.vue'
 import ListTools from '../components/ListTools.vue'
 import { apiFetch } from '../services/api'
-import { matches, yearName } from '../services/format'
+import { matches, showMarks, yearName } from '../services/format'
 import { longList } from '../services/list'
 import { tell } from '../services/notes'
 import { act, studentActions } from '../services/office'
@@ -142,6 +142,7 @@ export default {
   methods: {
     state,
     studentActions,
+    marks: showMarks,
     year: yearName,
     async run(student, action) {
       this.busy = true

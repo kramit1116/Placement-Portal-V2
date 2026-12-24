@@ -106,6 +106,11 @@ export function driveState(drive) {
   return drive.status === 'approved' && drive.deadline_passed ? 'closed' : drive.status
 }
 
+// 9 and 8.65 are written 9.0 and 8.65, so that a column of them can be compared at a glance.
+export function showMarks(cgpa) {
+  return Number.isInteger(cgpa) ? cgpa.toFixed(1) : String(cgpa ?? '')
+}
+
 export function yearName(year) {
   return ['', '1st year', '2nd year', '3rd year'][year] || `${year}th year`
 }

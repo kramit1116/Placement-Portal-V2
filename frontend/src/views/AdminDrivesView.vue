@@ -42,7 +42,7 @@
         {{ isFiltered ? 'Try fewer letters, or show all of them.' : 'Approved companies create them.' }}
         <template v-if="isFiltered" #action><button class="button" type="button" @click="clearFilters">Show all drives</button></template>
       </ListState>
-      <p v-if="more" class="more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
+      <p v-if="more" class="show-more"><button class="button" type="button" @click="showMore">Show more ({{ more }} left)</button></p>
     </section>
 
     <AppDialog :open="Boolean(opened)" :title="opened?.job_title" side @close="open(null)">
