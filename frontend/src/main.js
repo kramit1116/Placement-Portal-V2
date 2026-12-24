@@ -1,12 +1,13 @@
 import { createApp } from 'vue'
+import '@fontsource-variable/anek-latin/wdth.css'
+import './style.css'
 import App from './App.vue'
 import router from './router'
-import "./style.css"
-import 'bootstrap/dist/css/bootstrap.min.css'
-import 'bootstrap-icons/font/bootstrap-icons.css' 
-// Milestone-PPA-V2 Responsive-PWA
-const app = createApp(App)
+import { loadMeta, refreshSession } from './services/api'
+import { startServiceWorker } from './services/pwa'
 
-app.use(router)
+createApp(App).use(router).mount('#app')
 
-app.mount('#app')
+loadMeta()
+refreshSession()
+startServiceWorker()
