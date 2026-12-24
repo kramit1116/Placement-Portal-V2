@@ -1,0 +1,13 @@
+Hello {{ name }},
+{% if interviews %}
+Your interviews:
+{% for app in interviews -%}
+- {{ app.drive.job_title }} at {{ app.drive.company.user.name }}, {{ show_time(app.interview_datetime) }}
+{% endfor %}{% endif %}{% if drives %}
+Drives you can still apply to:
+{% for drive in drives -%}
+- {{ drive.job_title }} at {{ drive.company.user.name }}, closes {{ show_time(drive.application_deadline) }}
+{% endfor %}{% endif %}
+All times are Indian time.
+
+Placement Portal
