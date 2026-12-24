@@ -11,3 +11,6 @@ instance
 node_modules
 dist
 celerybeat-schedule*
+.vercel
+.env*
+!.env.sample
