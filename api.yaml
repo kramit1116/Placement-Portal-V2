@@ -5,14 +5,16 @@ info:
     RESTful API for a Campus Placement Management System built with Flask.
     Supports three roles — Admin, Student, and Company — each with JWT-based
     authentication and role-level access control.
-  version: 1.0.0
+  version: 2.0.0
   contact:
     name: Amit Kumar Verma
     email: kramit1116@gmail.com
 
 servers:
+  - url: /api
+    description: The same address as the app, online and with `npm run dev`
   - url: http://localhost:5000/api
-    description: Local Development Server
+    description: Local development server without the frontend
 
 components:
   securitySchemes:
@@ -20,6 +22,18 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: For API clients. Send the token from /auth/login.
+    CronSecret:
+      type: http
+      scheme: bearer
+      description: The value of CRON_SECRET
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token_cookie
+      description: >
+        For the browser. /auth/login sets it, and scripts cannot read it. Every POST and PUT then also needs the header
+        X-CSRF-TOKEN with the value of the cookie csrf_access_token.
 
   schemas:
     User:
@@ -37,6 +51,8 @@ components:
           enum: [admin, student, company]
         is_active:
           type: boolean
+        is_demo:
+          type: boolean
 
     StudentProfile:
       type: object
@@ -50,6 +66,8 @@ components:
         email:
           type: string
         is_active:
+          type: boolean
+        is_demo:
           type: boolean
         roll_no:
           type: string
@@ -82,6 +100,8 @@ components:
           type: string
         is_active:
           type: boolean
+        is_demo:
+          type: boolean
         industry:
           type: string
         location:
@@ -105,6 +125,14 @@ components:
           type: integer
         company_name:
           type: string
+        company_location:
+          type: string
+        company_industry:
+          type: string
+        company_website:
+          type: string
+        company_description:
+          type: string
         job_title:
           type: string
         job_description:
@@ -123,6 +151,8 @@ components:
         application_deadline:
           type: string
           format: date-time
+        deadline_passed:
+          type: boolean
         status:
           type: string
           enum: [pending, approved, rejected, closed, cancelled]
@@ -152,6 +182,10 @@ components:
         company_name:
           type: string
         job_title:
+          type: string
+        salary:
+          type: string
+        drive_status:
           type: string
         applied_at:
           type: string
@@ -198,14 +232,58 @@ components:
           type: string
           format: date-time
 
+    ApplicationWithStudent:
+      description: What the company and the placement office see
+      allOf:
+        - $ref: "#/components/schemas/Application"
+        - type: object
+          properties:
+            student_year:
+              type: integer
+            student_cgpa:
+              type: number
+            student_phone:
+              type: string
+            student_skills:
+              type: string
+            student_education:
+              type: string
+            student_is_active:
+              type: boolean
+            resume_filename:
+              type: string
+              nullable: true
+
+    Mail:
+      type: object
+      properties:
+        id:
+          type: integer
+        recipient:
+          type: string
+        subject:
+          type: string
+        status:
+          type: string
+          enum: [held, sent, failed]
+        created_at:
+          type: string
+          format: date-time
+
     ErrorMessage:
       type: object
       properties:
         message:
           type: string
+          description: A sentence that can be shown to the person as it is
+        code:
+          type: string
+          description: Only where the app has to react
+          enum: [login_required, wrong_role, blacklisted, pending, rejected, changed]
 
 security:
   - BearerAuth: []
+  - CookieAuth: []
 
 paths:
 
@@ -365,6 +443,8 @@ paths:
           description: Invalid credentials
         "403":
           description: Account blacklisted or company not approved
+        "429":
+          description: Ten wrong passwords within 15 minutes
 
   /auth/me:
     get:
@@ -388,6 +468,68 @@ paths:
         "404":
           description: User not found
 
+  /auth/demo:
+    post:
+      tags: [Auth]
+      summary: Log in to a shared demo account without a password (only with DEMO=1)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  enum: [student, company, admin]
+      responses:
+        "200":
+          description: The same answer as /auth/login
+        "404":
+          description: The demo is switched off
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Remove the session cookies
+      security: []
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/password:
+    put:
+      tags: [Auth]
+      summary: Change the own password. All other sessions of this person end.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  format: password
+                new_password:
+                  type: string
+                  format: password
+      responses:
+        "200":
+          description: The same answer as /auth/login
+        "400":
+          description: Wrong current password, or a new one shorter than 8 characters
+
+  /auth/meta:
+    get:
+      tags: [Auth]
+      summary: Whether this is the demo, and the list of branches
+      security: []
+      responses:
+        "200":
+          description: Facts that are the same for everybody
+
   # ─────────────────────────────────────────────
   # ADMIN ROUTES
   # ─────────────────────────────────────────────
@@ -395,7 +537,7 @@ paths:
   /admin/dashboard:
     get:
       tags: [Admin]
-      summary: Get admin dashboard statistics (cached for 120s)
+      summary: Get admin dashboard statistics (cached until something changes, at most 120s)
       responses:
         "200":
           description: Platform-wide stats
@@ -416,6 +558,27 @@ paths:
                     type: integer
                   pending_drives:
                     type: integer
+                  placed_students:
+                    type: integer
+                  stages:
+                    type: object
+                    description: Number of applications by status
+                    additionalProperties:
+                      type: integer
+                  branches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branch:
+                          type: string
+                        students:
+                          type: integer
+                        placed:
+                          type: integer
+                  waiting:
+                    type: object
+                    description: The first five companies and drives that wait for a decision
 
   /admin/companies:
     get:
@@ -431,7 +594,7 @@ paths:
           name: status
           schema:
             type: string
-            enum: [pending, approved, rejected]
+            enum: [pending, approved, rejected, blacklisted]
           description: Filter by approval status
       responses:
         "200":
@@ -546,6 +709,37 @@ paths:
                 items:
                   $ref: "#/components/schemas/StudentProfile"
 
+  /admin/students/{student_id}:
+    put:
+      tags: [Admin]
+      summary: Correct the branch, year or CGPA of a student
+      parameters:
+        - in: path
+          name: student_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                branch:
+                  type: string
+                year:
+                  type: integer
+                cgpa:
+                  type: number
+      responses:
+        "200":
+          description: Student updated
+        "400":
+          description: Out of range
+        "404":
+          description: Student not found
+
   /admin/students/{student_id}/action:
     post:
       tags: [Admin]
@@ -577,21 +771,26 @@ paths:
     get:
       tags: [Admin]
       summary: List all applications across all drives (ordered by latest update)
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search by student, roll number, job title or company
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [applied, shortlisted, interview_scheduled, rejected, placed, selected]
       responses:
         "200":
-          description: List of applications with resume filename
+          description: List of applications with the student behind each
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  allOf:
-                    - $ref: "#/components/schemas/Application"
-                    - type: object
-                      properties:
-                        resume_filename:
-                          type: string
-                          nullable: true
+                  $ref: "#/components/schemas/ApplicationWithStudent"
 
   /admin/reports/monthly/send:
     post:
@@ -609,6 +808,48 @@ paths:
                     type: string
                   task_id:
                     type: string
+
+  /admin/mail:
+    get:
+      tags: [Admin]
+      summary: The outbox, newest first. Without mail settings nothing is sent, and every mail waits here.
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search by recipient or subject
+      responses:
+        "200":
+          description: The last 300 mails
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  live:
+                    type: boolean
+                    description: Whether mails really leave
+                  mails:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Mail"
+
+  /admin/mail/{mail_id}:
+    get:
+      tags: [Admin]
+      summary: One mail with its text (body) or its page (html)
+      parameters:
+        - in: path
+          name: mail_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The mail
+        "404":
+          description: No such mail
 
   # ─────────────────────────────────────────────
   # COMPANY ROUTES
@@ -708,6 +949,48 @@ paths:
         "400":
           description: Validation error
 
+  /company/drives/{drive_id}:
+    put:
+      tags: [Company]
+      summary: Change a drive that students have not seen yet (pending or rejected). It waits for approval again.
+      parameters:
+        - in: path
+          name: drive_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_title:
+                  type: string
+                job_description:
+                  type: string
+                required_skills:
+                  type: string
+                salary:
+                  type: string
+                min_cgpa:
+                  type: number
+                eligible_branches:
+                  type: string
+                eligible_year:
+                  type: integer
+                application_deadline:
+                  type: string
+                  format: date-time
+      responses:
+        "200":
+          description: Drive saved
+        "400":
+          description: Not valid, or already open to students
+        "404":
+          description: No such drive of this company
+
   /company/profile:
     get:
       tags: [Company]
@@ -775,13 +1058,13 @@ paths:
                             resume_filename:
                               type: string
                               nullable: true
-        "403":
-          description: Drive does not belong to this company
+        "404":
+          description: No such drive of this company
 
   /company/applications/{application_id}:
     put:
       tags: [Company]
-      summary: Update application status, interview schedule, feedback, or mark as placed
+      summary: Move a candidate, plan the interview, write feedback, or place the student
       parameters:
         - in: path
           name: application_id
@@ -802,6 +1085,10 @@ paths:
                   type: string
                   format: date-time
                   example: "2026-05-15T10:00:00Z"
+                updated_at:
+                  type: string
+                  format: date-time
+                  description: The updated_at that was read. If somebody changed the application since, the answer is 409.
                 feedback:
                   type: string
                   example: "Strong problem-solving skills."
@@ -817,11 +1104,13 @@ paths:
                   description: Joining date (used when status=placed)
       responses:
         "200":
-          description: Application updated; placement record auto-created if status is placed
+          description: Application updated. A placement is written when the status becomes placed, and removed when it is taken back.
         "400":
           description: Invalid status or datetime format
-        "403":
-          description: Application does not belong to this company
+        "404":
+          description: No such application at this company
+        "409":
+          description: Somebody changed it a moment ago
 
   /company/drives/{drive_id}/action:
     post:
@@ -894,7 +1183,7 @@ paths:
   /student/drives:
     get:
       tags: [Student]
-      summary: Browse approved drives with eligibility info (cached 90s per student)
+      summary: Browse approved drives with eligibility info (cached per student until something changes, at most 90s)
       parameters:
         - in: query
           name: search
@@ -1020,25 +1309,26 @@ paths:
         "400":
           description: No file chosen or invalid file type
 
-  /student/resume/{filename}:
+  /resumes/{student_id}:
     get:
       tags: [Student]
-      summary: Download a student's resume file by filename
-      security: []
+      summary: Open a resume. Only for the student, the placement office, and companies the student has applied to.
       parameters:
         - in: path
-          name: filename
+          name: student_id
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         "200":
-          description: Resume file
+          description: Resume file. A PDF opens in the browser, Word files are downloaded.
           content:
-            application/octet-stream:
+            application/pdf:
               schema:
                 type: string
                 format: binary
+        "404":
+          description: No resume, or not one this account may open
 
   /student/applications:
     get:
@@ -1096,10 +1386,10 @@ paths:
   /student/export/applications:
     post:
       tags: [Student]
-      summary: Trigger async CSV export of student's applications via Celery
+      summary: Make a CSV file of the own applications. A Celery worker does it, or without Redis the request itself.
       responses:
         "202":
-          description: Export started (async mode)
+          description: Started. Without Redis the status is already done.
           content:
             application/json:
               schema:
@@ -1109,23 +1399,12 @@ paths:
                     type: string
                   task_id:
                     type: string
-                  mode:
+                  status:
                     type: string
-                    example: async
-        "200":
-          description: Export completed immediately (sync fallback)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
+                    enum: [pending, done, failed]
                   filename:
                     type: string
-                  mode:
-                    type: string
-                    example: sync
+                    nullable: true
 
   /student/export/{task_id}:
     get:
@@ -1170,8 +1449,40 @@ paths:
               schema:
                 type: string
                 format: binary
-        "403":
-          description: Filename does not belong to this student
+        "404":
+          description: No such file of this student
+
+  # ─────────────────────────────────────────────
+  # SCHEDULED JOBS
+  # ─────────────────────────────────────────────
+
+  /internal/daily:
+    get:
+      tags: [Scheduler]
+      summary: Everything that is due today. Vercel calls it once a day. A second call on the same day does nothing.
+      security: 
+        - CronSecret: []
+      responses:
+        "200":
+          description: What was done
+        "401":
+          description: Wrong or missing secret
+        "500":
+          description: A job failed and will be tried again
+
+  /internal/reset-demo:
+    get:
+      tags: [Scheduler]
+      summary: Write the demo data again (only with DEMO=1)
+      security: 
+        - CronSecret: []
+      responses:
+        "200":
+          description: Done
+        "401":
+          description: Wrong or missing secret
+        "404":
+          description: The demo is switched off
 
 tags:
   - name: Auth
@@ -1182,3 +1493,5 @@ tags:
     description: Company endpoints for drive management and application processing
   - name: Student
     description: Student endpoints for browsing drives, applying, and managing their profile
+  - name: Scheduler
+    description: Called by a clock and not by a person
