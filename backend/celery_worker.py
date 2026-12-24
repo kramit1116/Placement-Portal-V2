@@ -1,6 +1,6 @@
-from app import app  
+from app import app
 from extensions import celery
-import tasks  
+import tasks
 
 
 if __name__ == "__main__":
