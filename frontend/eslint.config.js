@@ -17,9 +17,14 @@ export default defineConfig([
     languageOptions: {
       globals: {
         ...globals.browser,
+        // Filled in by vite.config.js during the build.
+        __DEMO__: 'readonly',
+        __FILES__: 'readonly',
       },
     },
   },
+
+  { files: ['vite.config.js', 'eslint.config.js'], languageOptions: { globals: globals.node } },
 
   js.configs.recommended,
   ...pluginVue.configs['flat/essential'],

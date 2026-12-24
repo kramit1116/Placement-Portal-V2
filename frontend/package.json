@@ -13,9 +13,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "axios": "^1.14.0",
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "vue": "^3.5.30",
     "vue-router": "^5.0.3"
   },
