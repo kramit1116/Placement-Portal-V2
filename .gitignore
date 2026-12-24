@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.sample
+.vercel
+venv
+.venv
+__pycache__
+.pytest_cache
+*.db
+instance
+node_modules
+dist
+celerybeat-schedule*
